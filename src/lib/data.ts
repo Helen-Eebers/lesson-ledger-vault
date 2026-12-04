@@ -9,9 +9,9 @@ export type Invoice = Tables["invoices"]["Row"];
 export type Resource = Tables["resources"]["Row"];
 export type TutorSettings = Tables["tutor_settings"]["Row"];
 
-function must<T>(res: { data: T | null; error: { message: string } | null }): T {
+function must<T>(res: { data: T | null; error: { message: string } | null }): NonNullable<T> {
   if (res.error) throw new Error(res.error.message);
-  return res.data as T;
+  return res.data as NonNullable<T>;
 }
 
 export const studentsQuery = queryOptions({

@@ -54,6 +54,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "invoices_owned_student_fk"
+            columns: ["user_id", "student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id", "id"]
+          },
+          {
             foreignKeyName: "invoices_student_id_fkey"
             columns: ["student_id"]
             isOneToOne: false
@@ -110,6 +117,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "invoices"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_owned_invoice_fk"
+            columns: ["user_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["user_id", "id"]
+          },
+          {
+            foreignKeyName: "lessons_owned_student_fk"
+            columns: ["user_id", "student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id", "id"]
           },
           {
             foreignKeyName: "lessons_student_id_fkey"
@@ -230,7 +251,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_invoice: {
+        Args: { p_due_on: string; p_payment_link: string; p_student_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

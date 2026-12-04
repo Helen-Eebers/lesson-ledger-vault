@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Protected screens live under the client-only authenticated layout; database and storage policies enforce tutor ownership independently of navigation.
+- Query options live in `src/lib/data.ts`; loaders prefetch and screens use suspense queries so initial reads are consistent and cached.
+- Generate invoices with the transactional `generate_invoice` database function to prevent duplicate billing and snapshot lesson amounts.
+- Store uploaded worksheets in owner-scoped private storage and open short-lived signed URLs; Drive resources remain saved links, not account-wide API access.
+- Keep billing arithmetic in `src/lib/billing.ts` and test status-specific amounts to avoid diverging totals between lessons and invoices.

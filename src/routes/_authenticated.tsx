@@ -1,14 +1,15 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { FileText, FolderOpen, LogOut, Users, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) throw redirect({ to: "/auth" });
-    return { userId: data.session.user.id, email: data.session.user.email ?? "" };
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/auth" });
+    return { userId: data.user.id, email: data.user.email ?? "" };
   },
   component: AppLayout,
 });
@@ -21,19 +22,14 @@ const tabs = [
 ] as const;
 
 function AppLayout() {
-  const navigate = useNavigate();
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") navigate({ to: "/auth" });
-    });
-    return () => data.subscription.unsubscribe();
-  }, [navigate]);
+  const qc = useQueryClient();
+  const { email } = Route.useRouteContext();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col">
-      <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b bg-background/90 px-4 backdrop-blur">
-        <Link to="/log" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-          <span className="grid size-5 place-items-center rounded bg-primary text-[11px] font-bold text-primary-foreground">
+    <div className="mx-auto flex min-h-screen max-w-5xl flex-col">
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur">
+        <Link to="/log" className="flex items-center gap-2 text-lg font-semibold">
+          <span className="grid size-7 place-items-center rounded bg-primary text-sm font-bold text-primary-foreground">
             T
           </span>
           TutorFlow
@@ -50,20 +46,19 @@ function AppLayout() {
             </Link>
           ))}
         </nav>
-        <button
-          type="button"
-          onClick={() => supabase.auth.signOut()}
-          className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          aria-label="Sign out"
+        <Button
+          type="button" variant="ghost" size="icon" title={`Sign out ${email}`}
+          onClick={async () => { await supabase.auth.signOut(); qc.clear(); }}
+          className="text-muted-foreground" aria-label="Sign out"
         >
           <LogOut className="size-4" />
-        </button>
+        </Button>
       </header>
-      <main className="flex-1 px-4 pb-28 pt-4 sm:pb-10">
+      <main className="flex-1 px-5 pb-28 pt-8 sm:px-10 sm:pb-10 sm:pt-10">
         <Outlet />
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-        <div className="mx-auto grid max-w-2xl grid-cols-4">
+        <div className="mx-auto grid max-w-5xl grid-cols-4">
           {tabs.map((t) => (
             <Link
               key={t.to}
